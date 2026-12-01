@@ -3645,7 +3645,7 @@ __metadata:
     "@linaria/shaker": "npm:^3.0.0-beta.22"
     ajv: "npm:^8.20.0"
     stylis: "npm:^4.4.0"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   languageName: unknown
   linkType: soft
 
@@ -3658,7 +3658,7 @@ __metadata:
     csstype: "npm:^3.2.3"
     rtl-css-js: "npm:^1.16.1"
     stylis: "npm:^4.4.0"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   languageName: unknown
   linkType: soft
 
@@ -3734,7 +3734,7 @@ __metadata:
   dependencies:
     "@typescript-eslint/utils": "npm:^8.65.0"
     csstype: "npm:^3.2.3"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   peerDependencies:
     eslint: ^9.0.0 || ^10.0.0
   languageName: unknown
@@ -3745,7 +3745,7 @@ __metadata:
   resolution: "@griffel/jest-serializer@workspace:packages/jest-serializer"
   dependencies:
     "@griffel/core": "npm:^1.21.3"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   languageName: unknown
   linkType: soft
 
@@ -3764,7 +3764,7 @@ __metadata:
   dependencies:
     "@griffel/core": "npm:^1.21.3"
     "@griffel/sort-css-queries": "npm:^1.0.2"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   peerDependencies:
     react: ">=16.14.0 <20.0.0"
   languageName: unknown
@@ -3775,7 +3775,7 @@ __metadata:
   resolution: "@griffel/shadow-dom@workspace:packages/shadow-dom"
   dependencies:
     "@griffel/core": "npm:^1.21.3"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   languageName: unknown
   linkType: soft
 
@@ -3783,7 +3783,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@griffel/sort-css-queries@workspace:packages/sort-css-queries"
   dependencies:
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   languageName: unknown
   linkType: soft
 
@@ -3847,7 +3847,7 @@ __metadata:
     "@babel/helper-plugin-utils": "npm:^7.28.6"
     "@griffel/core": "npm:^1.21.3"
     stylis: "npm:^4.4.0"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   peerDependencies:
     webpack: ^5
   languageName: unknown
@@ -3860,7 +3860,7 @@ __metadata:
     "@babel/core": "npm:^7.29.6"
     "@griffel/babel-preset": "npm:^1.9.1"
     enhanced-resolve: "npm:^5.24.0"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
   peerDependencies:
     webpack: ^5
   languageName: unknown
@@ -13547,7 +13547,7 @@ __metadata:
     stylelint: "npm:^17.14.0"
     stylis: "npm:^4.4.0"
     syncpack: "npm:15.3.1"
-    tslib: "npm:^2.1.0"
+    tslib: "npm:^2.9.1"
     typescript: "npm:6.0.3"
     typescript-eslint: "npm:^8.65.0"
     vite: "npm:8.2.0"
@@ -21775,6 +21775,13 @@ __metadata:
   version: 1.14.1
   resolution: "tslib@npm:1.14.1"
   checksum: 10/7dbf34e6f55c6492637adb81b555af5e3b4f9cc6b998fb440dac82d3b42bdc91560a35a5fb75e20e24a076c651438234da6743d139e4feabf0783f3cdfe1dddb
+  languageName: node
+  linkType: hard
+
+"tslib@npm:^2.9.1":
+  version: 2.9.1
+  resolution: "tslib@npm:2.9.1"
+  checksum: 10/20aa8c3282c88f8dd1bf0a62c5b1aa03b35998cbc6db4780f6e84d593ba4ffe232bd967916c6e0f96b9e5d719dade9e329d1b2cfede31043481d8fd13f10ca5f
   languageName: node
   linkType: hard
 

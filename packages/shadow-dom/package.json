@@ -22,6 +22,6 @@
   },
   "dependencies": {
     "@griffel/core": "^1.21.3",
-    "tslib": "^2.1.0"
+    "tslib": "^2.9.1"
   }
 }
