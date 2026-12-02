@@ -1,0 +1,7 @@
+{
+  "type": "none",
+  "comment": "chore: exclude `extractCSS` from options",
+  "packageName": "@griffel/webpack-plugin",
+  "email": "creage@gmail.com",
+  "dependentChangeType": "none"
+}

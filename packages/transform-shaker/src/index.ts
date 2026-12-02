@@ -37,11 +37,22 @@ function prepareForShake(filename: string, code: string): { program: Program; co
     sourceCode = result.code;
   }
 
+  let parsed = parseSync(filename, sourceCode);
+
+  // Retried as JSX only on a failure, most ".js" files need no transform
+  if (parsed.errors.length > 0 && !needsTransform) {
+    const result = transformSync(filename, code, { lang: 'jsx' });
+
+    if (result.errors.length === 0) {
+      sourceCode = result.code;
+      parsed = parseSync(filename, sourceCode);
+    }
+  }
+
   debug(
     'evaluator:shaker:transform',
-    `Parsed ${filename} ({${needsTransform ? 'transformed' : 'no transform needed'}})`,
+    `Parsed ${filename} ({${sourceCode !== code ? 'transformed' : 'no transform needed'}})`,
   );
-  const parsed = parseSync(filename, sourceCode);
 
   return {
     program: parsed.program,

@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "feat: add a loader that performs ahead-of-time compilation in Turbopack",
+  "packageName": "@griffel/turbopack-loader",
+  "email": "creage@gmail.com",
+  "dependentChangeType": "patch"
+}

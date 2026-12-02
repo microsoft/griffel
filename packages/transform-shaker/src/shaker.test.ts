@@ -478,3 +478,13 @@ it('preserves class field initializers when class is alive', () => {
   expect(shaken).toContain('field2;');
   expect(shaken).toContain('field3 = "literal"');
 });
+
+it('handles JSX in ".js" files', () => {
+  const [shaken] = _shake(['color'])`
+    export const color = 'red';
+    export const Component = () => <div />;
+  `;
+
+  expect(shaken).toContain(`color = "red"`);
+  expect(shaken).not.toContain('div');
+});

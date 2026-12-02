@@ -37,6 +37,14 @@ export type TransformOptions = {
    */
   generateMetadata?: boolean;
 
+  /**
+   * Removes CSS rules from the code, a caller has to emit "cssRulesByBucket". When disabled, calls are still compiled,
+   * but CSS rules stay in the code and are inserted in runtime. Imported assets are evaluated to internal markers that
+   * are not valid there, a caller has to reject them in "resolveModule".
+   * @default true
+   */
+  extractCSS?: boolean;
+
   /** Defines set of modules and imports handled by a transformPlugin. */
   importsToTransform?: string[];
 
@@ -67,6 +75,9 @@ export type TransformResult = {
 
 type FunctionKinds = 'makeStyles' | 'makeResetStyles' | 'makeStaticStyles';
 
+// JSX is also used in ".js" files, "oxc-parser" handles it only in ".jsx" by default
+const JS_EXTENSION_RE = /\.m?js$/;
+
 const EXPORT_STAR_RE = /export\s+\*\s+from\s/;
 
 function wrapWithPerfIssues(evaluator: Evaluator, perfIssues: TransformPerfIssue[]): Evaluator {
@@ -83,11 +94,19 @@ function wrapWithPerfIssues(evaluator: Evaluator, perfIssues: TransformPerfIssue
   };
 }
 
-const RUNTIME_IDENTIFIERS = new Map<FunctionKinds, string>([
-  ['makeStyles', '__css'],
-  ['makeResetStyles', '__resetCSS'],
-  ['makeStaticStyles', '__staticCSS'],
-]);
+/** Functions that only compute classes, CSS is expected to be present on a page. */
+const EXTRACTED_RUNTIME_IDENTIFIERS: Record<FunctionKinds, string> = {
+  makeStyles: '__css',
+  makeResetStyles: '__resetCSS',
+  makeStaticStyles: '__staticCSS',
+};
+
+/** Functions that compute classes and insert the CSS passed to them. */
+const INSERTING_RUNTIME_IDENTIFIERS: Record<FunctionKinds, string> = {
+  makeStyles: '__styles',
+  makeResetStyles: '__resetStyles',
+  makeStaticStyles: '__staticStyles',
+};
 
 /**
  * The marker is only recognized as the first comment of a file to keep it predictable: a mention
@@ -126,6 +145,7 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
     resolveModule,
     classNameHashSalt = '',
     generateMetadata = false,
+    extractCSS = true,
     importsToTransform = ['@griffel/core', '@griffel/react', '@fluentui/react-components'],
     functionsToTransform = ['makeStyles', 'makeResetStyles', 'makeStaticStyles'],
     evaluationRules = [{ action: perfIssues ? wrapWithPerfIssues(shakerEvaluator, perfIssues) : shakerEvaluator }],
@@ -139,7 +159,7 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
   const importsToTransformSet = new Set(importsToTransform);
   const functionsToTransformSet = new Set<FunctionKinds>(functionsToTransform);
 
-  const parseResult = parseSync(filename, sourceCode);
+  const parseResult = parseSync(filename, sourceCode, JS_EXTENSION_RE.test(filename) ? { lang: 'jsx' } : undefined);
 
   if (parseResult.errors.length > 0) {
     throw new Error(`Failed to parse "${filename}": ${parseResult.errors.map(e => e.message).join(', ')}`);
@@ -172,6 +192,8 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
     return { code: sourceCode, usedProcessing: false, usedVMForEvaluation: false };
   }
 
+  const runtimeIdentifiers = extractCSS ? EXTRACTED_RUNTIME_IDENTIFIERS : INSERTING_RUNTIME_IDENTIFIERS;
+  const inlineCSS = (cssRules: unknown) => (extractCSS ? '' : `, ${JSON.stringify(cssRules)}`);
   const styleCalls: StyleCall[] = [];
 
   // Per-call metadata inputs, filled by index during processing to preserve source order and
@@ -311,7 +333,11 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
           }
 
           // Replace the function call arguments
-          magicString.overwrite(styleCall.argumentStart, styleCall.argumentEnd, `${JSON.stringify(classnamesMapping)}`);
+          magicString.overwrite(
+            styleCall.argumentStart,
+            styleCall.argumentEnd,
+            `${JSON.stringify(classnamesMapping)}${inlineCSS(uniqueCSSRules)}`,
+          );
           cssRulesByBucket = concatCSSRulesByBucket(cssRulesByBucket, uniqueCSSRules);
         }
 
@@ -330,7 +356,7 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
           magicString.overwrite(
             styleCall.argumentStart,
             styleCall.argumentEnd,
-            `${JSON.stringify(ltrClassName)}, ${JSON.stringify(rtlClassName)}`,
+            `${JSON.stringify(ltrClassName)}, ${JSON.stringify(rtlClassName)}${inlineCSS(cssRules)}`,
           );
           cssRulesByBucket = concatCSSRulesByBucket(
             cssRulesByBucket,
@@ -361,7 +387,7 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
   // Transform imports and function names
 
   for (const specifier of matchedSpecifiers.values()) {
-    magicString.overwrite(specifier.start, specifier.end, RUNTIME_IDENTIFIERS.get(specifier.functionKind)!);
+    magicString.overwrite(specifier.start, specifier.end, runtimeIdentifiers[specifier.functionKind]);
   }
 
   // ---
@@ -371,7 +397,7 @@ export function transformSync(sourceCode: string, options: TransformOptions): Tr
     magicString.overwrite(
       styleCall.callStart,
       styleCall.callStart + styleCall.importId.length,
-      RUNTIME_IDENTIFIERS.get(styleCall.functionKind)!,
+      runtimeIdentifiers[styleCall.functionKind],
     );
   }
 

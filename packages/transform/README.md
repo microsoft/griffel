@@ -76,6 +76,7 @@ Transforms source code containing `makeStyles` or `makeResetStyles` calls.
 - `filename` (string): File path for error reporting and source maps
 - `classNameHashSalt?` (string): Salt for CSS class name generation
 - `generateMetadata?` (boolean): Include metadata in CSS rules
+- `extractCSS?` (boolean): Move CSS rules out of the code to `cssRulesByBucket`, when disabled they stay in the code and are inserted in runtime (default: `true`)
 - `modules?` (string[]): Module sources to process
 - `babelOptions?` (object): Babel configuration for complex evaluations
 - `evaluationRules?` (array): Rules for determining evaluation strategy

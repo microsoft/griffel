@@ -3705,6 +3705,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@griffel/e2e-turbopack@workspace:e2e/turbopack":
+  version: 0.0.0-use.local
+  resolution: "@griffel/e2e-turbopack@workspace:e2e/turbopack"
+  dependencies:
+    "@griffel/e2e-utils": "npm:*"
+    "@griffel/react": "npm:^1.7.7"
+    "@griffel/turbopack-loader": "npm:^0.0.0"
+  languageName: unknown
+  linkType: soft
+
 "@griffel/e2e-typescript@workspace:e2e/typescript":
   version: 0.0.0-use.local
   resolution: "@griffel/e2e-typescript@workspace:e2e/typescript"
@@ -3816,6 +3826,15 @@ __metadata:
     magic-string: "npm:^1.1.0"
     oxc-parser: "npm:^0.142.0"
     oxc-walker: "npm:^1.1.1"
+  languageName: unknown
+  linkType: soft
+
+"@griffel/turbopack-loader@npm:^0.0.0, @griffel/turbopack-loader@workspace:packages/turbopack-loader":
+  version: 0.0.0-use.local
+  resolution: "@griffel/turbopack-loader@workspace:packages/turbopack-loader"
+  dependencies:
+    "@griffel/transform": "npm:^3.0.8"
+    oxc-resolver: "npm:^11.24.2"
   languageName: unknown
   linkType: soft
 

@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 import { GriffelCssLoaderContextKey, type SupplementedLoaderContext } from './constants.mjs';
 
-export type WebpackLoaderOptions = Omit<TransformOptions, 'filename' | 'generateMetadata' | 'resolveModule'>;
+export type WebpackLoaderOptions = Omit<
+  TransformOptions,
+  'extractCSS' | 'filename' | 'generateMetadata' | 'resolveModule'
+>;
 
 type WebpackLoaderParams = Parameters<webpack.LoaderDefinitionFunction<WebpackLoaderOptions>>;
 

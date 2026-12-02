@@ -1,0 +1,24 @@
+{
+  "name": "@griffel/turbopack-loader",
+  "version": "0.0.0",
+  "description": "Turbopack loader that performs ahead-of-time compilation for Griffel",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/microsoft/griffel"
+  },
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.mts",
+      "default": "./src/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@griffel/transform": "^3.0.8",
+    "oxc-resolver": "^11.24.2"
+  }
+}

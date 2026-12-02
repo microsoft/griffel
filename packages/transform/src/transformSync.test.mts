@@ -434,6 +434,48 @@ export const useStyles = makeStyles({
   }
 });
 
+describe('transformSync: JSX', () => {
+  it.each(['component.js', 'component.mjs', 'component.jsx', 'component.tsx'])('handles JSX in "%s"', filename => {
+    const sourceCode = (color: string) => `
+import { makeStyles } from '@griffel/react';
+const color = 'red';
+const useStyles = makeStyles({ root: { color: ${color} } });
+export const Component = () => <div className={useStyles().root} />;
+`;
+
+    const astResult = transformSync(sourceCode("'red'"), { filename, resolveModule: nodeResolve });
+    const vmResult = transformSync(sourceCode('color'), { filename, resolveModule: nodeResolve });
+
+    expect(astResult.usedVMForEvaluation).toBe(false);
+    expect(vmResult.usedVMForEvaluation).toBe(true);
+
+    expect(astResult.cssRulesByBucket).toEqual({ d: ['.fe3e8s9{color:red;}'] });
+    expect(vmResult.cssRulesByBucket).toEqual(astResult.cssRulesByBucket);
+    expect(vmResult.code).toContain('<div className={useStyles().root} />');
+  });
+});
+
+describe('transformSync: extractCSS', () => {
+  it('keeps CSS in the code when disabled', () => {
+    const { code } = transformSync(
+      `import { makeResetStyles, makeStaticStyles, makeStyles as createStyles } from '@griffel/react';
+export const useStyles = createStyles<'root'>({ root: { padding: '1px', '@media print': { color: 'blue' } } });
+export const useResetStyles = makeResetStyles({ color: 'red' });
+export const useResetStylesWithMedia = makeResetStyles({ color: 'red', '@media print': { color: 'blue' } });
+export const useStaticStyles = makeStaticStyles({ body: { color: 'red' } });`,
+      { filename: 'styles.ts', resolveModule: nodeResolve, extractCSS: false },
+    );
+
+    expect(code).toMatchInlineSnapshot(`
+      "import { __resetStyles, __staticStyles, __styles } from '@griffel/react';
+      export const useStyles = __styles<'root'>({"root":{"Byoj8tv":0,"uwmqm3":0,"z189sj":0,"z8tnut":0,"B0ocmuz":"fu97m5z","B4p0wzv":"f1qv2muc"}}, {"d":[[".fu97m5z{padding:1px;}",{"p":-1}]],"m":[["@media print{.f1qv2muc{color:blue;}}",{"m":"print"}]]});
+      export const useResetStyles = __resetStyles("rtokvmb", null, [".rtokvmb{color:red;}"]);
+      export const useResetStylesWithMedia = __resetStyles("r1wx94pt", null, {"r":[".r1wx94pt{color:red;}"],"s":["@media print{.r1wx94pt{color:blue;}}"]});
+      export const useStaticStyles = __staticStyles({"d":["body{color:red;}"]});"
+    `);
+  });
+});
+
 describe('transformSync: metadata', () => {
   it('does not return metadata unless "generateMetadata" is enabled', () => {
     const sourceCode = `

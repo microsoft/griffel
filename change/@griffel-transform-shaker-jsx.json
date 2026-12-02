@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "fix: support JSX in `.js` ES modules",
+  "packageName": "@griffel/transform-shaker",
+  "email": "creage@gmail.com",
+  "dependentChangeType": "patch"
+}

@@ -19,3 +19,4 @@ It's designed to be used **only** in applications. It is reasonable to introduce
 
 - [Webpack / Rspack plugin](/react/build-optimization/with-webpack)
 - [Vite plugin](/react/build-optimization/with-vite)
+- [Turbopack loader (Next.js)](/react/build-optimization/with-nextjs), ahead-of-time compilation only

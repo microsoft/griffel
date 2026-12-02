@@ -1,0 +1,12 @@
+{
+  "name": "@griffel/e2e-turbopack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "dependencies": {
+    "@griffel/e2e-utils": "*",
+    "@griffel/react": "^1.7.7",
+    "@griffel/turbopack-loader": "^0.0.0"
+  }
+}

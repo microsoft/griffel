@@ -33,6 +33,7 @@
       "@griffel/style-types": ["packages/style-types/src/index.ts"],
       "@griffel/transform": ["packages/transform/src/index.mts"],
       "@griffel/transform-shaker": ["packages/transform-shaker/src/index.ts"],
+      "@griffel/turbopack-loader": ["packages/turbopack-loader/src/index.mts"],
       "@griffel/update-shorthands": ["tools/update-shorthands/src/index.ts"],
       "@griffel/sort-css-queries": ["packages/sort-css-queries/src/index.ts"],
       "@griffel/webpack-extraction-plugin": ["packages/webpack-extraction-plugin/src/index.ts"],

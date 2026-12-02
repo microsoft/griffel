@@ -19,7 +19,10 @@ type OutputBundle = Rollup.OutputBundle;
 const DEFAULT_INCLUDE = /\.[cm]?[jt]sx?$/;
 const DEFAULT_FUNCTIONS_TO_TRANSFORM = ['makeStyles', 'makeResetStyles', 'makeStaticStyles'] as const;
 
-export type GriffelPluginOptions = Omit<TransformOptions, 'filename' | 'generateMetadata' | 'resolveModule'> & {
+export type GriffelPluginOptions = Omit<
+  TransformOptions,
+  'extractCSS' | 'filename' | 'generateMetadata' | 'resolveModule'
+> & {
   /**
    * Files to process, follows the Rollup/Vite filter convention.
    * @default /\.[cm]?[jt]sx?$/

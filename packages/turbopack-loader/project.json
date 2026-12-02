@@ -1,0 +1,51 @@
+{
+  "name": "@griffel/turbopack-loader",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/turbopack-loader/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    },
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/packages/turbopack-loader",
+        "tsConfig": "packages/turbopack-loader/tsconfig.lib.json",
+        "skipTypeField": true,
+        "packageJson": "packages/turbopack-loader/package.json",
+        "main": "packages/turbopack-loader/src/index.mts",
+        "assets": [
+          "packages/turbopack-loader/README.md",
+          {
+            "glob": "LICENSE.md",
+            "input": ".",
+            "output": "."
+          }
+        ]
+      }
+    },
+    "type-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages/turbopack-loader",
+        "commands": [
+          {
+            "command": "tsc -b --pretty"
+          }
+        ]
+      },
+      "outputs": []
+    },
+    "test": {
+      "executor": "@nx/vitest:test",
+      "outputs": ["{options.reportsDirectory}"],
+      "options": {
+        "reportsDirectory": "{projectRoot}/../../coverage/packages/turbopack-loader"
+      }
+    }
+  }
+}
