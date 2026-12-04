@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "fix: wrap nested @supports conditions that use \"not\" or \"or\" in parentheses",
+  "packageName": "@griffel/core",
+  "email": "216037370+TheVoidJulius@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}
