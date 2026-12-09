@@ -57,7 +57,7 @@
     "rtl-css-js": "^1.16.1",
     "source-map-js": "1.2.1",
     "stylis": "^4.4.0",
-    "tslib": "^2.1.0"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@babel/preset-react": "^7.29.7",
