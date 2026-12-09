@@ -21,7 +21,7 @@
     "@griffel/core": "^1.21.3",
     "@griffel/css-extraction-utils": "^1.1.0",
     "@griffel/transform": "^3.0.8",
-    "oxc-resolver": "^11.24.2"
+    "oxc-resolver": "^11.25.0"
   },
   "peerDependencies": {
     "vite": "^8.0.0"
