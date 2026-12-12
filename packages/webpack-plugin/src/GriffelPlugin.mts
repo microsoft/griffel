@@ -316,14 +316,16 @@ export class GriffelPlugin {
             return;
           }
 
-          const cssAssetDetails = Object.entries(assets).find(([assetName]) => griffelChunk.files.has(assetName));
+          // WHY?
+          //  Only the matching asset's source is read. In Rspack, every read of an asset copies its source from
+          //  native code, so reading all assets to find one is expensive in large builds.
+          const cssAssetName = Object.keys(assets).find(assetName => griffelChunk.files.has(assetName));
 
-          if (typeof cssAssetDetails === 'undefined') {
+          if (typeof cssAssetName === 'undefined') {
             return;
           }
 
-          const [cssAssetName, cssAssetSource] = cssAssetDetails;
-
+          const cssAssetSource = assets[cssAssetName];
           const cssContent = getAssetSourceContents(cssAssetSource);
           const { cssRulesByBucket, remainingCSS } = parseCSSRules(cssContent);
 

@@ -5,6 +5,7 @@ import type {
   Configuration as WebpackConfiguration,
   Compiler as WebpackCompiler,
   StatsError as WebpackStatsError,
+  sources,
 } from 'webpack';
 import { merge } from 'webpack-merge';
 import * as fs from 'node:fs';
@@ -434,6 +435,64 @@ describe('GriffelCSSExtractionPlugin', () => {
         bundleB: path.resolve(__dirname, '..', '__fixtures__', 'unstable-attach-to-main', 'codeB.ts'),
       },
     },
+  });
+
+  // Performance
+  // --------------------
+  it('reads only the source of the Griffel CSS asset', async () => {
+    const entryPath = path.resolve(__dirname, '..', '__fixtures__', 'with-chunks', 'code.ts');
+    const readAssetNames = new Set<string>();
+
+    // Records which asset sources are read at the stage used by GriffelPlugin. In Rspack, every read of an asset
+    // copies its source from native code, so reading all assets to find one is expensive in large builds.
+    const trackAssetReadsPlugin = {
+      apply(compiler: WebpackCompiler) {
+        const { Compilation } = compiler.webpack;
+
+        compiler.hooks.compilation.tap('TrackAssetReadsPlugin', compilation => {
+          const assetSources = new Map<string, sources.Source>();
+
+          compilation.hooks.processAssets.tap(
+            { name: 'TrackAssetReadsPlugin', stage: Compilation.PROCESS_ASSETS_STAGE_PRE_PROCESS - 1 },
+            assets => {
+              for (const assetName of Object.keys(assets)) {
+                assetSources.set(assetName, assets[assetName]);
+                Object.defineProperty(assets, assetName, {
+                  configurable: true,
+                  enumerable: true,
+                  get: () => {
+                    readAssetNames.add(assetName);
+                    return assetSources.get(assetName);
+                  },
+                  set: (source: sources.Source) => {
+                    assetSources.set(assetName, source);
+                  },
+                });
+              }
+            },
+          );
+          compilation.hooks.processAssets.tap(
+            { name: 'TrackAssetReadsPlugin', stage: Compilation.PROCESS_ASSETS_STAGE_PRE_PROCESS + 1 },
+            assets => {
+              for (const [assetName, source] of assetSources) {
+                Object.defineProperty(assets, assetName, {
+                  configurable: true,
+                  enumerable: true,
+                  writable: true,
+                  value: source,
+                });
+              }
+            },
+          );
+        });
+      },
+    };
+
+    await compileSourceWithWebpack(entryPath, {
+      webpackConfig: { plugins: [trackAssetReadsPlugin] },
+    });
+
+    expect([...readAssetNames]).toEqual(['griffel.css']);
   });
 
   // Error reporting
