@@ -160,16 +160,6 @@ export class GriffelPlugin {
     const IS_RSPACK = Object.prototype.hasOwnProperty.call(compiler.webpack, 'rspackVersion');
     const { Compilation, NormalModule } = compiler.webpack;
 
-    // WHAT?
-    //   Prevents ".griffel.css" files from being tree shaken by forcing "sideEffects" setting.
-    // WHY?
-    //   The extraction loader adds `import ""` statements that trigger virtual loader. Modules created by this loader
-    //   will have paths relative to source file. To identify what files have side effects Webpack relies on
-    //   "sideEffects" field in "package.json" and NPM packages usually have "sideEffects: false" that will trigger
-    //   Webpack to shake out generated CSS.
-
-    // @ Rspack compat:
-    // "createModule" in "normalModuleFactory" is supported by Rspack, but updates of `settings` are ignored
     if (!IS_RSPACK) {
       compiler.hooks.normalModuleFactory.tap(PLUGIN_NAME, nmf => {
         nmf.hooks.createModule.tap(
