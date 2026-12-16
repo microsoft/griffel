@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "perf: read only the Griffel CSS asset source in processAssets to avoid copying every asset with Rspack",
+  "packageName": "@griffel/webpack-plugin",
+  "email": "jcreamer@microsoft.com",
+  "dependentChangeType": "patch"
+}

@@ -316,14 +316,13 @@ export class GriffelPlugin {
             return;
           }
 
-          const cssAssetDetails = Object.entries(assets).find(([assetName]) => griffelChunk.files.has(assetName));
+          const cssAssetName = Object.keys(assets).find(assetName => griffelChunk.files.has(assetName));
 
-          if (typeof cssAssetDetails === 'undefined') {
+          if (typeof cssAssetName === 'undefined') {
             return;
           }
 
-          const [cssAssetName, cssAssetSource] = cssAssetDetails;
-
+          const cssAssetSource = assets[cssAssetName];
           const cssContent = getAssetSourceContents(cssAssetSource);
           const { cssRulesByBucket, remainingCSS } = parseCSSRules(cssContent);
 
