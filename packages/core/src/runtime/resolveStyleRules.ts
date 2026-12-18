@@ -10,6 +10,7 @@ import { compileKeyframeRule, compileKeyframesCSS } from './compileKeyframeCSS.j
 import { getStyleBucketName } from './getStyleBucketName.js';
 import { shorthands } from './shorthands.js';
 import { generateCombinedQuery } from './utils/generateCombinedMediaQuery.js';
+import { generateCombinedSupportsQuery } from './utils/generateCombinedSupportsQuery.js';
 import { hashClassName } from './utils/hashClassName.js';
 import { hashPropertyKey } from './utils/hashPropertyKey.js';
 import { isContainerQuerySelector } from './utils/isContainerQuerySelector.js';
@@ -371,7 +372,7 @@ export function resolveStyleRules(
           cssRulesByBucket,
         );
       } else if (isSupportQuerySelector(property)) {
-        const combinedSupportQuery = generateCombinedQuery(atRules.supports, property.slice(9).trim());
+        const combinedSupportQuery = generateCombinedSupportsQuery(atRules.supports, property.slice(9).trim());
 
         resolveStyleRules(
           value as GriffelStyle,
