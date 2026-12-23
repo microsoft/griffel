@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "fix: sort @container queries numerically by default in createDOMRenderer",
+  "packageName": "@griffel/core",
+  "email": "jankozhang@microsoft.com",
+  "dependentChangeType": "patch"
+}

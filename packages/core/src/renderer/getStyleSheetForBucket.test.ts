@@ -260,6 +260,41 @@ describe('getStyleSheetForBucket', () => {
     `);
   });
 
+  it('orders "@container" sheets numerically by default across magnitudes', () => {
+    const target = createFakeDocument();
+    const renderer = createDOMRenderer();
+
+    getStyleSheetForBucket('d', target, null, renderer);
+    // Inserted out of source order; "1024px" would sort before "640px" lexicographically.
+    getStyleSheetForBucket('x', target, null, renderer, { x: 'globalMenu (min-width: 1024px)' });
+    getStyleSheetForBucket('x', target, null, renderer, { x: 'globalMenu (min-width: 640px)' });
+    getStyleSheetForBucket('x', target, null, renderer, { x: 'globalMenu (min-width: 480px)' });
+
+    expect(target.head.children).toMatchInlineSnapshot(`
+      HTMLCollection [
+        <style
+          data-make-styles-bucket="d"
+          data-priority="0"
+        />,
+        <style
+          data-container="globalMenu (min-width: 480px)"
+          data-make-styles-bucket="x"
+          data-priority="0"
+        />,
+        <style
+          data-container="globalMenu (min-width: 640px)"
+          data-make-styles-bucket="x"
+          data-priority="0"
+        />,
+        <style
+          data-container="globalMenu (min-width: 1024px)"
+          data-make-styles-bucket="x"
+          data-priority="0"
+        />,
+      ]
+    `);
+  });
+
   it('orders "@container" sheets with the media comparator when no container comparator is supplied', () => {
     const target = createFakeDocument();
     // "compareContainerQueries" defaults to whatever "compareMediaQueries" resolves to, so a custom

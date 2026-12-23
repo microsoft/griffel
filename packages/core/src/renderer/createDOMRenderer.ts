@@ -46,8 +46,11 @@ export interface CreateDOMRendererOptions {
 
   /**
    * Orders "@container" query conditions, the same way `compareMediaQueries` orders media queries.
-   * Defaults to the same comparator as `compareMediaQueries`. Pass `compareCSSQueries` from
-   * `@griffel/sort-css-queries` (or a custom comparator) for numeric ordering by min-width / max-width.
+   * When omitted, uses `compareMediaQueries` if explicitly supplied, otherwise defaults to
+   * {@link defaultCompareContainerQueries} which orders matching `min`/`max` width/height queries
+   * numerically so breakpoints across magnitudes (e.g. `640px` vs `1024px`) cascade as expected.
+   * Pass `compareCSSQueries` from `@griffel/sort-css-queries` (or a custom comparator) for full
+   * multi-feature/band ordering or a custom root font size.
    *
    * @param a - container query condition
    * @param b - container query condition
@@ -58,6 +61,42 @@ export interface CreateDOMRendererOptions {
 
 /** @internal */
 export const defaultCompareMediaQueries = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+const CONTAINER_QUERY_RE = /\((min|max)-(width|height)\s*:\s*([\d.]+)(px|em|rem|%)?\)/i;
+const UNIT_FACTOR: Record<string, number> = { px: 1, em: 16, rem: 16, '%': 1 };
+
+interface ParsedContainerQuery {
+  bound: 'min' | 'max';
+  dim: 'width' | 'height';
+  value: number;
+  prefix: string;
+}
+
+function parseContainerQuery(query: string): ParsedContainerQuery | null {
+  const match = CONTAINER_QUERY_RE.exec(query);
+  if (!match) {
+    return null;
+  }
+
+  const bound = match[1].toLowerCase() as 'min' | 'max';
+  const dim = match[2].toLowerCase() as 'width' | 'height';
+  const value = parseFloat(match[3]) * (UNIT_FACTOR[(match[4] || 'px').toLowerCase()] || 1);
+  const prefix = query.slice(0, match.index).trim();
+
+  return { bound, dim, value, prefix };
+}
+
+/** @internal */
+export const defaultCompareContainerQueries = (a: string, b: string): number => {
+  const pa = parseContainerQuery(a);
+  const pb = parseContainerQuery(b);
+
+  if (pa && pb && pa.prefix === pb.prefix && pa.bound === pb.bound && pa.dim === pb.dim && pa.value !== pb.value) {
+    return pa.bound === 'min' ? pa.value - pb.value : pb.value - pa.value;
+  }
+
+  return defaultCompareMediaQueries(a, b);
+};
 
 /**
  * Creates a new instances of a renderer.
@@ -74,9 +113,10 @@ export function createDOMRenderer(
     insertionPoint,
     styleElementAttributes,
     compareMediaQueries = defaultCompareMediaQueries,
-    // Container queries default to the same comparator as media queries; pass `compareCSSQueries`
-    // from `@griffel/sort-css-queries` for numeric min-width / max-width ordering.
-    compareContainerQueries = compareMediaQueries,
+    // When neither comparator is explicitly passed, default to numeric `@container` ordering so
+    // breakpoints across magnitudes (e.g. `640px` vs `1024px`) do not invert lexicographically.
+    // Still inherit an explicit `compareMediaQueries` when `compareContainerQueries` is omitted.
+    compareContainerQueries = options.compareMediaQueries ? compareMediaQueries : defaultCompareContainerQueries,
   } = options;
   const renderer: GriffelRenderer = {
     classNameHashSalt,

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import '../common/snapshotMatchers.js';
 import type { CSSRulesByBucket } from '../types.js';
-import { createDOMRenderer } from './createDOMRenderer.js';
+import { createDOMRenderer, defaultCompareContainerQueries } from './createDOMRenderer.js';
 
 describe('createDOMRenderer', () => {
   beforeEach(() => {
@@ -125,5 +125,89 @@ describe('createDOMRenderer', () => {
         />,
       ]
     `);
+  });
+
+  describe('defaultCompareContainerQueries', () => {
+    it('sorts min-width and min-height queries ascending across magnitudes', () => {
+      const minWidths = [
+        'globalMenu (min-width: 1024px)',
+        'globalMenu (min-width: 480px)',
+        'globalMenu (min-width: 640px)',
+      ];
+      expect([...minWidths].sort(defaultCompareContainerQueries)).toEqual([
+        'globalMenu (min-width: 480px)',
+        'globalMenu (min-width: 640px)',
+        'globalMenu (min-width: 1024px)',
+      ]);
+
+      const minHeights = [
+        '(min-height: 1000px)',
+        '(min-height: 200px)',
+        '(min-height: 600px)',
+      ];
+      expect([...minHeights].sort(defaultCompareContainerQueries)).toEqual([
+        '(min-height: 200px)',
+        '(min-height: 600px)',
+        '(min-height: 1000px)',
+      ]);
+    });
+
+    it('sorts max-width and max-height queries descending across magnitudes', () => {
+      const maxWidths = [
+        'metricsHero (max-width: 400px)',
+        'metricsHero (max-width: 1000px)',
+        'metricsHero (max-width: 600px)',
+      ];
+      expect([...maxWidths].sort(defaultCompareContainerQueries)).toEqual([
+        'metricsHero (max-width: 1000px)',
+        'metricsHero (max-width: 600px)',
+        'metricsHero (max-width: 400px)',
+      ]);
+
+      const maxHeights = [
+        'primary-nav (max-height: 96px)',
+        'primary-nav (max-height: 1024px)',
+        'primary-nav (max-height: 480px)',
+      ];
+      expect([...maxHeights].sort(defaultCompareContainerQueries)).toEqual([
+        'primary-nav (max-height: 1024px)',
+        'primary-nav (max-height: 480px)',
+        'primary-nav (max-height: 96px)',
+      ]);
+    });
+
+    it('converts em and rem units relative to px', () => {
+      const queries = ['card (min-width: 64rem)', 'card (min-width: 640px)', 'card (min-width: 30em)'];
+      expect([...queries].sort(defaultCompareContainerQueries)).toEqual([
+        'card (min-width: 30em)',
+        'card (min-width: 640px)',
+        'card (min-width: 64rem)',
+      ]);
+    });
+
+    it('falls back to lexicographical ordering when prefix, bound, or dimension differ', () => {
+      expect(
+        defaultCompareContainerQueries('alpha (min-width: 1024px)', 'beta (min-width: 480px)'),
+      ).toBeLessThan(0);
+      expect(defaultCompareContainerQueries('not-a-size-query', 'other-query')).toBeLessThan(0);
+    });
+
+    it('is used by default in createDOMRenderer while still respecting explicit comparators', () => {
+      const defaultRenderer = createDOMRenderer(document);
+      expect(
+        defaultRenderer.compareContainerQueries('globalMenu (min-width: 1024px)', 'globalMenu (min-width: 640px)'),
+      ).toBeGreaterThan(0);
+
+      const customMedia = vi.fn((a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0));
+      const inheritedRenderer = createDOMRenderer(document, { compareMediaQueries: customMedia });
+      expect(inheritedRenderer.compareContainerQueries).toBe(customMedia);
+
+      const customContainer = vi.fn((a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0));
+      const explicitRenderer = createDOMRenderer(document, {
+        compareMediaQueries: customMedia,
+        compareContainerQueries: customContainer,
+      });
+      expect(explicitRenderer.compareContainerQueries).toBe(customContainer);
+    });
   });
 });
