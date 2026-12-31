@@ -109,3 +109,5 @@ stylesheet to extract rules into, and Griffel handles styles in runtime there as
 
 - Files that are not ES modules are skipped, Griffel calls in them will be handled by the runtime.
 - If a project has multiple entrypoints, each of them gets a copy of all extracted Griffel CSS.
+- String aliases from `resolve.alias` are applied to imports inside evaluated modules. Aliases with a `RegExp` in `find`
+  are skipped with a warning, and `customResolver` is not called. Pass a custom `resolverFactory` to handle these cases.

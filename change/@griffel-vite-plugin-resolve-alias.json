@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "fix: apply string aliases from \"resolve.alias\" to imports inside evaluated modules",
+  "packageName": "@griffel/vite-plugin",
+  "email": "97141225+MAmmaadTehseen@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}

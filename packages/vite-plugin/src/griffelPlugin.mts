@@ -13,6 +13,7 @@ import {
 
 import { GRIFFEL_CSS_SUFFIX, PLUGIN_NAME } from './constants.mjs';
 import { createResolverFactory, type TransformResolverFactory } from './resolver/createResolverFactory.mjs';
+import { toResolverAlias } from './resolver/toResolverAlias.mjs';
 
 type OutputBundle = Rollup.OutputBundle;
 
@@ -132,7 +133,7 @@ export function griffel(options: GriffelPluginOptions = {}): Plugin[] {
     compareMediaQueries = defaultCompareMediaQueries,
     compareContainerQueries = compareMediaQueries,
 
-    resolverFactory = createResolverFactory(),
+    resolverFactory,
 
     ...transformOptions
   } = options;
@@ -212,9 +213,16 @@ export function griffel(options: GriffelPluginOptions = {}): Plugin[] {
     apply: 'build',
 
     configResolved(config: ResolvedConfig) {
-      const alias = Array.isArray(config.resolve?.alias) ? undefined : config.resolve?.alias;
+      const { alias, skippedAliases } = toResolverAlias(config.resolve.alias, config.root);
 
-      resolveModule = resolverFactory({ alias });
+      if (skippedAliases.length > 0 && !resolverFactory) {
+        config.logger.warn(
+          `[${PLUGIN_NAME}] Aliases with a RegExp in "find" are not applied to imports inside evaluated modules: ` +
+            `${skippedAliases.join(', ')}. Use a string in "find" or pass a custom "resolverFactory".`,
+        );
+      }
+
+      resolveModule = (resolverFactory ?? createResolverFactory())({ alias });
     },
 
     buildStart() {

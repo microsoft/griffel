@@ -1,10 +1,11 @@
 import * as prettier from 'prettier';
-import { build, type InlineConfig } from 'vite';
+import { build, createLogger, type AliasOptions, type InlineConfig } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { griffel, type GriffelPluginOptions } from './griffelPlugin.mjs';
+import { createResolverFactory } from './resolver/createResolverFactory.mjs';
 
 type TestOptions = {
   only?: boolean;
@@ -179,6 +180,90 @@ describe('griffel() [build]', () => {
 
   // With existing CSS
   testFixture('with-css');
+
+  // Aliases
+  // --------------------
+  describe('resolve.alias', () => {
+    const fixturePath = path.resolve(__dirname, '..', '__fixtures__', 'with-aliases');
+    const srcPath = path.resolve(fixturePath, 'src');
+    const overridesPath = path.resolve(fixturePath, 'overrides');
+
+    async function compileWithAlias(alias: AliasOptions | undefined, pluginOptions?: GriffelPluginOptions) {
+      const customLogger = createLogger('silent');
+      const warn = vi.spyOn(customLogger, 'warn');
+      const { cssOutput } = await compileFixtureWithVite(
+        alias ? fixturePath : path.resolve(fixturePath, '../basic-rules'),
+        { pluginOptions, buildConfig: { customLogger, resolve: { alias } } },
+      );
+      const griffelWarnings = warn.mock.calls.map(call => call[0]).filter(message => message.includes('griffel'));
+
+      return { cssOutput, griffelWarnings };
+    }
+
+    it.each<[string, AliasOptions]>([
+      ['an object', { '@': srcPath }],
+      ['an array', [{ find: '@', replacement: srcPath }]],
+      ['trailing slashes', { '@/': `${srcPath}/` }],
+      ['a path relative to the project root', { '@': '/src' }],
+      [
+        'duplicates',
+        [
+          { find: '@', replacement: srcPath },
+          { find: '@', replacement: overridesPath },
+        ],
+      ],
+    ])(
+      'supports %s',
+      async (_, alias) => {
+        const { cssOutput, griffelWarnings } = await compileWithAlias(alias);
+
+        expect(cssOutput).toMatch(/\{color:\s?red;\}/);
+        expect(cssOutput).toMatch(/\{background-color:\s?green;\}/);
+        expect(griffelWarnings).toEqual([]);
+      },
+      30000,
+    );
+
+    it('uses the first matching alias', async () => {
+      // The order of aliases inside "oxc-resolver" is random, a single build can pass by a coincidence
+      for (let i = 0; i < 10; i++) {
+        const specificFirst = await compileWithAlias({ '@/theme': overridesPath, '@': srcPath });
+        const broadFirst = await compileWithAlias({ '@': srcPath, '@/theme': overridesPath });
+
+        expect(specificFirst.cssOutput).toMatch(/\{background-color:\s?blue;\}/);
+        expect(broadFirst.cssOutput).toMatch(/\{background-color:\s?green;\}/);
+      }
+    }, 60000);
+
+    it('skips aliases with a RegExp and prints a warning', async () => {
+      const alias = [
+        { find: /^~\//, replacement: `${srcPath}/` },
+        { find: '@', replacement: srcPath },
+      ];
+      const { cssOutput, griffelWarnings } = await compileWithAlias(alias);
+
+      expect(cssOutput).toMatch(/\{color:\s?red;\}/);
+      expect(griffelWarnings).toEqual([expect.stringContaining('/^~\\//')]);
+    }, 30000);
+
+    it('does not print a warning for RegExp aliases when "resolverFactory" is passed', async () => {
+      const { griffelWarnings } = await compileWithAlias(
+        [
+          { find: /^~\//, replacement: `${srcPath}/` },
+          { find: '@', replacement: srcPath },
+        ],
+        { resolverFactory: createResolverFactory() },
+      );
+
+      expect(griffelWarnings).toEqual([]);
+    }, 30000);
+
+    it('does not print a warning when there are no aliases in a config', async () => {
+      const { griffelWarnings } = await compileWithAlias(undefined);
+
+      expect(griffelWarnings).toEqual([]);
+    }, 30000);
+  });
 
   // Chunks
   // --------------------
