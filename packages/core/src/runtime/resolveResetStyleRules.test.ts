@@ -248,6 +248,18 @@ describe('resolveResetStyleRules', () => {
     `);
   });
 
+  it('handles attribute values with commas in a selector list', async () => {
+    const result = resolveResetStyleRules({ '[data-x="a,b"],:focus': { color: 'red' } });
+
+    await expect(result).toMatchFormattedInlineSnapshot(`
+      "/** bucket "r" */
+      .r1rbbmj[data-x="a,b"],
+      .r1rbbmj:focus {
+        color: red;
+      }"
+    `);
+  });
+
   describe('animationName', () => {
     it('supports strings', async () => {
       const result = resolveResetStyleRules({

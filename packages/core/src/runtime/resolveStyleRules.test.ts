@@ -448,6 +448,15 @@ describe('resolveStyleRules', () => {
       `);
     });
 
+    it('preserves commas in attribute values', async () => {
+      await expect(resolveStyleRules({ '& [style*="color: rgb(245, 240, 241);"]': { color: 'black !important' } }))
+        .toMatchFormattedInlineSnapshot(`
+        ".fk7b603 [style*="color: rgb(245, 240, 241);"] {
+          color: black !important;
+        }"
+      `);
+    });
+
     it('handles complex nested selectors', async () => {
       await expect(resolveStyleRules({ '& > :first-child': { '& svg': { color: 'red' } } }))
         .toMatchFormattedInlineSnapshot(`

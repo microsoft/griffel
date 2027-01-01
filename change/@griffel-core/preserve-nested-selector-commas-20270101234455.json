@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Preserve commas inside attribute values and pseudo-class arguments when expanding nested selectors.",
+  "packageName": "@griffel/core",
+  "email": "99612816+kami-io@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}

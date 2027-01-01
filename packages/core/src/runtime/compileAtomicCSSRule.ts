@@ -15,10 +15,10 @@ export interface CompileAtomicCSSOptions {
   rtlValue?: number | string | Array<number | string>;
 }
 
-const PSEUDO_SELECTOR_REGEX = /,( *[^ &])/g;
+const CSS_WHITESPACE = /[ \t\n\r\f]/;
 
 /**
- * Normalizes pseudo selectors to always contain &, requires to work properly with comma-separated selectors.
+ * Prefix each selector in a list with & without changing descendant combinators.
  *
  * @example
  *   ":hover" => "&:hover"
@@ -27,14 +27,56 @@ const PSEUDO_SELECTOR_REGEX = /,( *[^ &])/g;
  *   " :hover, :focus" => "& :hover,& :focus"
  */
 export function normalizePseudoSelector(pseudoSelector: string): string {
-  return (
-    '&' +
-    normalizeNestedProperty(
-      // Regex there replaces a comma, spaces and an ampersand if it's present with comma and an ampersand.
-      // This allows to normalize input, see examples in JSDoc.
-      pseudoSelector.replace(PSEUDO_SELECTOR_REGEX, ',&$1'),
-    )
-  );
+  const selector = normalizeNestedProperty(pseudoSelector);
+  if (!selector.includes(',')) {
+    return '&' + selector;
+  }
+
+  let result = '&';
+  let start = 0;
+  let insertAt = 0;
+  let depth = 0;
+  let quote = '';
+
+  for (let i = 0; i < selector.length; i++) {
+    const char = selector[i];
+
+    if (!quote && char === '/' && selector[i + 1] === '*') {
+      const end = selector.indexOf('*/', i + 2);
+      if (end === -1) {
+        break;
+      }
+      i = end + 1;
+      continue;
+    }
+
+    // Look past whitespace and comments for an explicit &, but insert a missing & right after the comma.
+    if (insertAt && !CSS_WHITESPACE.test(char)) {
+      if (char !== '&' && char !== ',') {
+        result += selector.slice(start, insertAt) + '&';
+        start = insertAt;
+      }
+      insertAt = 0;
+    }
+
+    if (char === '\\') {
+      i++;
+    } else if (quote) {
+      if (char === quote) {
+        quote = '';
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '(' || char === '[') {
+      depth++;
+    } else if (depth > 0 && (char === ')' || char === ']')) {
+      depth--;
+    } else if (char === ',' && depth === 0) {
+      insertAt = i + 1;
+    }
+  }
+
+  return result + selector.slice(start);
 }
 
 function createCSSDeclaration(cssDeclaration: string, pseudos: string[]): string {
