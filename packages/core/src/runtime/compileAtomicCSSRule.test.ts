@@ -417,4 +417,13 @@ describe('normalizePseudoSelector', () => {
     expect(normalizePseudoSelector(':focus,:hover')).toMatchInlineSnapshot(`"&:focus,&:hover"`);
     expect(normalizePseudoSelector(':focus, :hover')).toMatchInlineSnapshot(`"&:focus,& :hover"`);
   });
+
+  it.each([
+    [':is(.a, :not(.b, .c)),:focus', '&:is(.a, :not(.b, .c)),&:focus'],
+    ["[data-x='a],b'], &:hover", "&[data-x='a],b'], &:hover"],
+    ['& .a\\,b,:focus', '& .a\\,b,&:focus'],
+    [':hover,\n/* a, b */ &:focus', '&:hover,\n/* a, b */ &:focus'],
+  ])('only prefixes top-level selectors in %s', (selector, expected) => {
+    expect(normalizePseudoSelector(selector)).toBe(expected);
+  });
 });
