@@ -248,6 +248,24 @@ describe('resolveResetStyleRules', () => {
     `);
   });
 
+  it('handles nested selectors with keys written over multiple lines', async () => {
+    // https://github.com/microsoft/griffel/issues/474
+    const result = resolveResetStyleRules({
+      [`
+        & .item:hover,
+        & .item-selected
+      `]: { color: 'red' },
+    });
+
+    await expect(result).toMatchFormattedInlineSnapshot(`
+      "/** bucket "r" */
+      .rpzke5p .item:hover,
+      .rpzke5p .item-selected {
+        color: red;
+      }"
+    `);
+  });
+
   describe('animationName', () => {
     it('supports strings', async () => {
       const result = resolveResetStyleRules({
