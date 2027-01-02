@@ -7,6 +7,7 @@ import type { CSSRulesByBucket } from '../types.js';
 import { isMediaQuerySelector } from './utils/isMediaQuerySelector.js';
 import { isLayerSelector } from './utils/isLayerSelector.js';
 import { isNestedSelector } from './utils/isNestedSelector.js';
+import { normalizeSelectorWhitespace } from './utils/normalizeSelectorWhitespace.js';
 import { isScopeSelector } from './utils/isScopeSelector.js';
 import { isSupportQuerySelector } from './utils/isSupportQuerySelector.js';
 import { isObject } from './utils/isObject.js';
@@ -107,7 +108,7 @@ function createStringFromStyles(styles: GriffelResetStyle, isInsideScope = false
 
     if (isObject(value)) {
       if (isNestedSelector(property)) {
-        const nestedSelector = normalizePseudoSelector(property);
+        const nestedSelector = normalizePseudoSelector(normalizeSelectorWhitespace(property));
         const [ltrNested, rtlNested] = createStringFromStyles(value, isInsideScope);
 
         ltrCSS += `${nestedSelector}{${ltrNested}}`;

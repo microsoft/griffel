@@ -21,6 +21,7 @@ import { isResetValue } from './utils/isResetValue.js';
 import { isScopeSelector } from './utils/isScopeSelector.js';
 import { isSupportQuerySelector } from './utils/isSupportQuerySelector.js';
 import { normalizeNestedProperty } from './utils/normalizeNestedProperty.js';
+import { normalizeSelectorWhitespace } from './utils/normalizeSelectorWhitespace.js';
 import { trimSelector } from './utils/trimSelector.js';
 import type { AtRules } from './utils/types.js';
 import { logError } from './warnings/logError.js';
@@ -343,7 +344,7 @@ export function resolveStyleRules(
         resolveStyleRules(
           value as GriffelStyle,
           classNameHashSalt,
-          selectors.concat(normalizeNestedProperty(property)),
+          selectors.concat(normalizeNestedProperty(normalizeSelectorWhitespace(property))),
           atRules,
           cssClassesMap,
           cssRulesByBucket,

@@ -457,6 +457,23 @@ describe('resolveStyleRules', () => {
       `);
     });
 
+    it('handles nested selectors with keys written over multiple lines', async () => {
+      // https://github.com/microsoft/griffel/issues/474
+      await expect(
+        resolveStyleRules({
+          [`
+            & .item:hover,
+            & .item-selected
+          `]: { color: 'red' },
+        }),
+      ).toMatchFormattedInlineSnapshot(`
+        ".f1ffvqvz .item:hover,
+        .f1ffvqvz .item-selected {
+          color: red;
+        }"
+      `);
+    });
+
     it('handles comma-separated selectors', async () => {
       await expect(
         resolveStyleRules({
